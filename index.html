@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java ATM Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .atm-machine {
+            background: linear-gradient(145deg, #2d3748, #1a202c);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+            max-width: 650px;
+            width: 100%;
+            border: 8px solid #4a5568;
+        }
+
+        .atm-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .bank-name {
+            font-size: 36px;
+            font-weight: bold;
+            background: linear-gradient(90deg, #ffd700, #ffed4e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .bank-subtitle {
+            color: #a0aec0;
+            font-size: 14px;
+            letter-spacing: 2px;
+        }
+
+        .card-slot {
+            background: #000;
+            height: 10px;
+            border-radius: 5px;
+            margin: 20px auto;
+            width: 250px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.8);
+        }
+
+        .screen-container {
+            background: linear-gradient(180deg, #1a365d 0%, #2c5282 100%);
+            border-radius: 15px;
+            padding: 35px;
+            min-height: 480px;
+            box-shadow: inset 0 5px 20px rgba(0, 0, 0, 0.5);
+            border: 3px solid #2d3748;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: linear-gradient(180deg, 
+                rgba(255,255,255,0.1) 0%, 
+                transparent 50%, 
+                rgba(0,0,0,0.2) 100%);
+            pointer-events: none;
+        }
+
+        .screen-content {
+            position: relative;
+            color: #fff;
+            z-index: 1;
+        }
+
+        .welcome-box {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 215, 0, 0.5);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .welcome-title {
+            font-size: 26px;
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .separator {
+            color: #a0aec0;
+            font-size: 14px;
+        }
+
+        .menu-list {
+            margin: 25px 0;
+        }
+
+        .menu-option {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 18px 25px;
+            margin: 15px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            font-size: 19px;
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+
+        .menu-option:hover {
+            background: rgba(255, 215, 0, 0.25);
+            border-color: #ffd700;
+            transform: translateX(12px);
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .form-group {
+            margin: 25px 0;
+        }
+
+        .form-label {
+            display: block;
+            color: #ffd700;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 17px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 17px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .form-input:focus {
+            background: rgba(255, 255, 255, 0.18);
+            border-color: #ffd700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 16px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #1a202c;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #fff;
+        }
+
+        .success-alert {
+            background: rgba(72, 187, 120, 0.25);
+            border: 2px solid #48bb78;
+            border-left: 5px solid #48bb78;
+            padding: 18px;
+            border-radius: 10px;
+            margin: 20px 0;
+            color: #9ae6b4;
+            font-weight: bold;
+            font-size: 17px;
+        }
+
+        .error-alert {
+            background: rgba(245, 101, 101, 0.25);
+            border: 2px solid #f56565;
+            border-left: 5px solid #f56565;
+            padding: 18px;
+            border-radius: 10px;
+            margin: 20px 0;
+            color: #fc8181;
+            font-weight: bold;
+            font-size: 17px;
+        }
+
+        .info-box {
+            background: rgba(255, 255, 255, 0.12);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            font-size: 16px;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #cbd5e0;
+            font-weight: 600;
+        }
+
+        .info-value {
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 25px 0;
+        }
+
+        .status-item {
+            text-align: center;
+        }
+
+        .status-label {
+            color: #a0aec0;
+            font-size: 13px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .status-value {
+            color: #ffd700;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .prompt-text {
+            margin-top: 25px;
+            color: #e2e8f0;
+            font-size: 17px;
+            text-align: center;
+        }
+
+        .cursor {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .divider {
+            height: 2px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 215, 0, 0.5), 
+                transparent);
+            margin: 25px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="atm-machine">
+        <div class="atm-header">
+            <div class="bank-name">🏦 JAVA BANK ATM</div>
+            <div class="bank-subtitle">SECURE • FAST • RELIABLE</div>
+        </div>
+
+        <div class="card-slot"></div>
+
+        <div class="screen-container">
+            <div class="screen-content">
+                <!-- Main Menu -->
+                <div id="mainMenu">
+                    <div class="welcome-box">
+                        <div class="welcome-title">Welcome to Java ATM Game</div>
+                        <div class="separator">════════════════════════════</div>
+                    </div>
+                    <div class="menu-list">
+                        <div class="menu-option" onclick="showCreateAccount()">
+                            📝 1. Create Account
+                        </div>
+                        <div class="menu-option" onclick="showLogin()">
+                            🔐 2. Login
+                        </div>
+                        <div class="menu-option" onclick="exitATM()">
+                            🚪 3. Exit
+                        </div>
+                    </div>
+                    <div class="prompt-text">
+                        Enter your choice<span class="cursor">_</span>
+                    </div>
+                </div>
+
+                <!-- Create Account -->
+                <div id="createAccountScreen" class="hidden">
+                    <div class="welcome-box">
+                        <div class="welcome-title">Create New Account</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Enter your name:</label>
+                        <input type="text" id="userName" class="form-input" placeholder="e.g., Nagaraju">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Set a 4-digit PIN:</label>
+                        <input type="password" id="userPin" class="form-input" placeholder="****" maxlength="4">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Initial Deposit (₹):</label>
+                        <input type="number" id="initialDeposit" class="form-input" placeholder="e.g., 1000">
+                    </div>
+                    <div id="createError" class="error-alert hidden"></div>
+                    <div class="btn-container">
+                        <button class="btn btn-primary" onclick="createAccount()">Create Account</button>
+                        <button class="btn btn-secondary" onclick="showMainMenu()">Back</button>
+                    </div>
+                </div>
+
+                <!-- Account Created Success -->
+                <div id="accountSuccess" class="hidden">
+                    <div class="success-alert">
+                        ✅ Account created successfully!
+                    </div>
+                    <div class="info-box">
+                        <div class="info-row">
+                            <span class="info-label">Account Holder:</span>
+                            <span class="info-value" id="displayName"></span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Your Account No:</span>
+                            <span class="info-value" id="displayAccNo"></span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Initial Balance:</span>
+                            <span class="info-value">₹<span id="displayBalance"></span></span>
+                        </div>
+                    </div>
+                    <div class="btn-container">
+                        <button class="btn btn-primary" onclick="showMainMenu()">Back to Main Menu</button>
+                    </div>
+                </div>
+
+                <!-- Login Screen -->
+                <div id="loginScreen" class="hidden">
+                    <div class="welcome-box">
+                        <div class="welcome-title">Account Login</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Enter Account No:</label>
+                        <input type="text" id="loginAccNo" class="form-input" placeholder="e.g., AC3456">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Enter PIN:</label>
+                        <input type="password" id="loginPin" class="form-input" placeholder="****" maxlength="4">
+                    </div>
+                    <div id="loginError" class="error-alert hidden"></div>
+                    <div class="btn-container">
+                        <button class="btn btn-primary" onclick="login()">Login</button>
+                        <button class="btn btn-secondary" onclick="showMainMenu()">Back</button>
+                    </div>
+                </div>
+
+                <!-- Dashboard -->
+                <div id="dashboard" class="hidden">
+                    <div class="success-alert">
+                        ✅ Login Successful! Welcome, <span id="welcomeName"></span>
+                    </div>
+                    <div class="status-bar">
+                        <div class="status-item">
+                            <div class="status-label">SCORE</div>
+                            <div class="status-value">🎮 <span id="score">0</span></div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-label">LIVES</div>
+                            <div class="status-value">❤️ <span id="lives">3</span></div>
+                        </div>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="menu-list">
+                        <div class="menu-option" onclick="checkBalance()">
+                            💰 1. Check Balance
+                        </div>
+                        <div class="menu-option" onclick="showWithdraw()">
+                            💸 2. Withdraw Money
+                        </div>
+                        <div class="menu-option" onclick="showDeposit()">
+                            💵 3. Deposit Money
+                        </div>
+                        <div class="menu-option" onclick="playGame()">
+                            🎮 4. Play Game
+                        </div>
+                        <div class="menu-option" onclick="logout()">
+                            🚪 5. Logout
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Balance Display -->
+                <div id="balanceScreen" class="hidden">
+                    <div class="welcome-box">
+                        <div class="welcome-title">Account Balance</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-row">
+                            <span class="info-label">Account Holder:</span>
+                            <span class="info-value" id="balanceName"></span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Account Number:</span>
+                            <span class="info-value" id="balanceAccNo"></span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Current Balance:</span>
+                            <span class="info-value">₹<span id="currentBalance"></span></span>
+                        </div>
+                    </div>
+                    <div class="btn-container">
+                        <button class="btn btn-primary" onclick="showDashboard()">Back to Menu</button>
+                    </div>
+                </div>
+
+                <!-- Withdraw Screen -->
+                <div id="withdrawScreen" class="hidden">
+                    <div class="welcome-box">
+                        <div class="welcome-title">Withdraw Money</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-row">
+                            <span class="info-label">Available Balance:</span>
+                            <span class="info-value">₹<span id="withdrawAvailable"></span></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Enter Amount to Withdraw:</label>
+                        <input type="number" id="withdrawAmount" class="form-input" placeholder="Amount">
+                    </div>
+                    <div id="withdrawError" class="error-alert hidden"></div>
+                    <div class="btn-container">
+                        <button class="btn btn-primary" onclick="processWithdraw()">Withdraw</button>
+                        <button class="btn btn-secondary" onclick="showDashboard()">Back</button>
+                    </div>
+                </div>
+
+                <!-- Deposit Screen -->
+                <div id="depositScreen" class="hidden">
+                    <div class="welcome-box">
+                        <div class="welcome-title">Deposit Money</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-row">
+                            <span class="info-label">Current Balance:</span>
+                            <span class="info-value">₹<span id="depositCurrent"></span></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Enter Amount to Deposit:</label>
+                        <input type="number" id="depositAmount" class="form-input" placeholder="Amount">
+                    </div>
+                    <div id="depositError" class="error-alert hidden"></div>
+                    <div class="btn-container">
+                        <button class="btn btn-primary" onclick="processDeposit()">Deposit</button>
+                        <button class="btn btn-secondary" onclick="showDashboard()">Back</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let accounts = {};
+        let currentUser = null;
+
+        function showScreen(screenId) {
+            const screens = document.querySelectorAll('.screen-content > div');
+            screens.forEach(screen => screen.classList.add('hidden'));
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function showMainMenu() {
+            showScreen('mainMenu');
+            clearInputs();
+        }
+
+        function showCreateAccount() {
+            showScreen('createAccountScreen');
+            document.getElementById('createError').classList.add('hidden');
+        }
+
+        function showLogin() {
+            showScreen('loginScreen');
+            document.getElementById('loginError').classList.add('hidden');
+        }
+
+        function showDashboard() {
+            if (currentUser && accounts[currentUser]) {
+                document.getElementById('welcomeName').textContent = accounts[currentUser].name;
+                document.getElementById('score').textContent = accounts[currentUser].score;
+                document.getElementById('lives').textContent = accounts[currentUser].lives;
+                showScreen('dashboard');
+            }
+        }
+
+        function clearInputs() {
+            const inputs = ['userName', 'userPin', 'initialDeposit', 'loginAccNo', 'loginPin', 'withdrawAmount', 'depositAmount'];
+            inputs.forEach(id => {
+                const elem = document.getElementById(id);
+                if (elem) elem.value = '';
+            });
+        }
+
+        function createAccount() {
+            const errorDiv = document.getElementById('createError');
+            const name = document.getElementById('userName').value.trim();
+            const pin = document.getElementById('userPin').value.trim();
+            const deposit = document.getElementById('initialDeposit').value.trim();
+
+            if (!name) {
+                errorDiv.textContent = '❌ Please enter your name!';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            if (!pin || pin.length !== 4 || isNaN(pin)) {
+                errorDiv.textContent = '❌ PIN must be exactly 4 digits!';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            if (!deposit || isNaN(deposit) || parseFloat(deposit) < 100) {
+                errorDiv.textContent = '❌ Initial deposit must be at least ₹100!';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            const accountNo = 'AC' + Math.floor(1000 + Math.random() * 9000);
+            
+            accounts[accountNo] = {
+                name: name,
+                pin: pin,
+                balance: parseFloat(deposit),
+                score: 0,
+                lives: 3
+            };
+
+            document.getElementById('displayName').textContent = name;
+            document.getElementById('displayAccNo').textContent = accountNo;
+            document.getElementById('displayBalance').textContent = parseFloat(deposit).toFixed(2);
+
+            showScreen('accountSuccess');
+        }
+
+        function login() {
+            const errorDiv = document.getElementById('loginError');
+            const accNo = document.getElementById('loginAccNo').value.trim();
+            const pin = document.getElementById('loginPin').value.trim();
+
+            if (!accNo) {
+                errorDiv.textContent = '❌ Please enter account number!';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            if (!accounts[accNo]) {
+                errorDiv.textContent = '❌ Account not found!';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            if (!pin) {
+                errorDiv.textContent = '❌ Please enter PIN!';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            if (accounts[accNo].pin !== pin) {
+                errorDiv.textContent = '❌ Incorrect PIN!';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            currentUser = accNo;
+            showDashboard();
+        }
+
+        function checkBalance() {
+            if (currentUser && accounts[currentUser]) {
+                document.getElementById('balanceName').textContent = accounts[currentUser].name;
+                document.getElementById('balanceAccNo').textContent = currentUser;
+                document.getElementById('currentBalance').textContent = accounts[currentUser].balance.toFixed(2);
+                showScreen('balanceScreen');
+            }
+        }
+
+        function showWithdraw() {
+            if (currentUser && accounts[currentUser]) {
+                document.getElementById('withdrawAvailable').textContent = accounts[currentUser].balance.toFixed(2);
+                document.getElementById('withdrawError').classList.add('hidden');
+                document.getElementById('withdrawAmount').value = '';
+                showScreen('withdrawScreen');
+            }
+        }
+
+        function processWithdraw() {
+            const errorDiv = document.getElementById('withdrawError');
+            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+
+            if (isNaN(amount) || amount <= 0) {
+                errorDiv.textContent = '❌ Please enter a valid amount!';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            if (amount > accounts[currentUser].balance) {
+                errorDiv.textContent = '❌ Insufficient balance!';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            accounts[currentUser].balance -= amount;
+            alert(`✅ Successfully withdrawn ₹${amount.toFixed(2)}\nNew Balance: ₹${accounts[currentUser].balance.toFixed(2)}`);
+            showDashboard();
+        }
+
+        function showDeposit() {
+            if (currentUser && accounts[currentUser]) {
+                document.getElementById('depositCurrent').textContent = accounts[currentUser].balance.toFixed(2);
+                document.getElementById('depositError').classList.add('hidden');
+                document.getElementById('depositAmount').value = '';
+                showScreen('depositScreen');
+            }
+        }
+
+        function processDeposit() {
+            const errorDiv = document.getElementById('depositError');
+            const amount = parseFloat(document.getElementById('depositAmount').value);
+
+            if (isNaN(amount) || amount <= 0) {
+                errorDiv.textContent = '❌ Please enter a valid amount!';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            accounts[currentUser].balance += amount;
+            alert(`✅ Successfully deposited ₹${amount.toFixed(2)}\nNew Balance: ₹${accounts[currentUser].balance.toFixed(2)}`);
+            showDashboard();
+        }
+
+        function playGame() {
+            alert('🎮 Game feature coming soon!');
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                currentUser = null;
+                showMainMenu();
+            }
+        }
+
+        function exitATM() {
+            if (confirm('Are you sure you want to exit?')) {
+                document.querySelector('.screen-content').innerHTML = `
+                    <div class="welcome-box" style="margin-top: 120px;">
+                        <div class="welcome-title">Thank You!</div>
+                        <div style="color: #cbd5e0; margin-top: 20px; font-size: 19px;">
+                            Visit Again Soon 👋
+                        </div>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
